@@ -1,0 +1,224 @@
+openapi: 3.0.3
+info:
+  title: Cinema API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /movies:
+    get:
+      summary: List movies
+      operationId: listMovies
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Movie' }
+    post:
+      summary: Create movie
+      operationId: createMovie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateMovieRequest' }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Movie' }
+        "409": { $ref: '#/components/responses/Conflict' }
+        "400": { $ref: '#/components/responses/BadRequest' }
+
+  /movies/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer, format: int64, minimum: 1 }
+    get:
+      summary: Get movie
+      operationId: getMovie
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Movie' }
+        "404": { $ref: '#/components/responses/NotFound' }
+    put:
+      summary: Update movie
+      operationId: updateMovie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateMovieRequest' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Movie' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "409": { $ref: '#/components/responses/Conflict' }
+        "400": { $ref: '#/components/responses/BadRequest' }
+    delete:
+      summary: Delete movie
+      operationId: deleteMovie
+      responses:
+        "204": { description: No Content }
+        "404": { $ref: '#/components/responses/NotFound' }
+
+  /movies/{id}/characters:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer, format: int64, minimum: 1 }
+    get:
+      summary: List characters of a movie
+      operationId: listCharactersByMovie
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Character' }
+        "404": { $ref: '#/components/responses/NotFound' }
+    post:
+      summary: Create character in movie
+      operationId: createCharacter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCharacterRequest' }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Character' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "409": { $ref: '#/components/responses/Conflict' }
+        "400": { $ref: '#/components/responses/BadRequest' }
+
+  /characters/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer, format: int64, minimum: 1 }
+    get:
+      summary: Get character
+      operationId: getCharacter
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Character' }
+        "404": { $ref: '#/components/responses/NotFound' }
+    put:
+      summary: Update character
+      operationId: updateCharacter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCharacterRequest' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Character' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "409": { $ref: '#/components/responses/Conflict' }
+        "400": { $ref: '#/components/responses/BadRequest' }
+    delete:
+      summary: Delete character
+      operationId: deleteCharacter
+      responses:
+        "204": { description: No Content }
+        "404": { $ref: '#/components/responses/NotFound' }
+
+components:
+  schemas:
+    ID:
+      type: integer
+      format: int64
+      minimum: 1
+
+    Movie:
+      type: object
+      required: [id, title, year]
+      properties:
+        id: { $ref: '#/components/schemas/ID' }
+        title: { type: string }
+        year: { type: integer, format: int32 }
+
+    Character:
+      type: object
+      required: [id, movie_id, name]
+      properties:
+        id: { $ref: '#/components/schemas/ID' }
+        movie_id: { $ref: '#/components/schemas/ID' }
+        name: { type: string }
+
+    CreateMovieRequest:
+      type: object
+      required: [title, year]
+      properties:
+        title: { type: string }
+        year: { type: integer, format: int32 }
+
+    UpdateMovieRequest:
+      type: object
+      required: [title, year]
+      properties:
+        title: { type: string }
+        year: { type: integer, format: int32 }
+
+    CreateCharacterRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+
+    UpdateCharacterRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+  responses:
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
