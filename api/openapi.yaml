@@ -16,7 +16,12 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Movie' }
+                items: { $ref: "#/components/schemas/Movie" }
+        "500":
+          description: Internal error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
     post:
       summary: Create movie
       operationId: createMovie
@@ -24,15 +29,15 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/CreateMovieRequest' }
+            schema: { $ref: "#/components/schemas/CreateMovieRequest" }
       responses:
         "201":
           description: Created
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Movie' }
-        "409": { $ref: '#/components/responses/Conflict' }
-        "400": { $ref: '#/components/responses/BadRequest' }
+              schema: { $ref: "#/components/schemas/Movie" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "400": { $ref: "#/components/responses/BadRequest" }
 
   /movies/{id}:
     parameters:
@@ -48,8 +53,8 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Movie' }
-        "404": { $ref: '#/components/responses/NotFound' }
+              schema: { $ref: "#/components/schemas/Movie" }
+        "404": { $ref: "#/components/responses/NotFound" }
     put:
       summary: Update movie
       operationId: updateMovie
@@ -57,22 +62,22 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/UpdateMovieRequest' }
+            schema: { $ref: "#/components/schemas/UpdateMovieRequest" }
       responses:
         "200":
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Movie' }
-        "404": { $ref: '#/components/responses/NotFound' }
-        "409": { $ref: '#/components/responses/Conflict' }
-        "400": { $ref: '#/components/responses/BadRequest' }
+              schema: { $ref: "#/components/schemas/Movie" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "400": { $ref: "#/components/responses/BadRequest" }
     delete:
       summary: Delete movie
       operationId: deleteMovie
       responses:
         "204": { description: No Content }
-        "404": { $ref: '#/components/responses/NotFound' }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /movies/{id}/characters:
     parameters:
@@ -90,8 +95,8 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Character' }
-        "404": { $ref: '#/components/responses/NotFound' }
+                items: { $ref: "#/components/schemas/Character" }
+        "404": { $ref: "#/components/responses/NotFound" }
     post:
       summary: Create character in movie
       operationId: createCharacter
@@ -99,16 +104,16 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/CreateCharacterRequest' }
+            schema: { $ref: "#/components/schemas/CreateCharacterRequest" }
       responses:
         "201":
           description: Created
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Character' }
-        "404": { $ref: '#/components/responses/NotFound' }
-        "409": { $ref: '#/components/responses/Conflict' }
-        "400": { $ref: '#/components/responses/BadRequest' }
+              schema: { $ref: "#/components/schemas/Character" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "400": { $ref: "#/components/responses/BadRequest" }
 
   /characters/{id}:
     parameters:
@@ -124,8 +129,8 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Character' }
-        "404": { $ref: '#/components/responses/NotFound' }
+              schema: { $ref: "#/components/schemas/Character" }
+        "404": { $ref: "#/components/responses/NotFound" }
     put:
       summary: Update character
       operationId: updateCharacter
@@ -133,22 +138,22 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/UpdateCharacterRequest' }
+            schema: { $ref: "#/components/schemas/UpdateCharacterRequest" }
       responses:
         "200":
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Character' }
-        "404": { $ref: '#/components/responses/NotFound' }
-        "409": { $ref: '#/components/responses/Conflict' }
-        "400": { $ref: '#/components/responses/BadRequest' }
+              schema: { $ref: "#/components/schemas/Character" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "400": { $ref: "#/components/responses/BadRequest" }
     delete:
       summary: Delete character
       operationId: deleteCharacter
       responses:
         "204": { description: No Content }
-        "404": { $ref: '#/components/responses/NotFound' }
+        "404": { $ref: "#/components/responses/NotFound" }
 
 components:
   schemas:
@@ -161,7 +166,7 @@ components:
       type: object
       required: [id, title, year]
       properties:
-        id: { $ref: '#/components/schemas/ID' }
+        id: { $ref: "#/components/schemas/ID" }
         title: { type: string }
         year: { type: integer, format: int32 }
 
@@ -169,8 +174,8 @@ components:
       type: object
       required: [id, movie_id, name]
       properties:
-        id: { $ref: '#/components/schemas/ID' }
-        movie_id: { $ref: '#/components/schemas/ID' }
+        id: { $ref: "#/components/schemas/ID" }
+        movie_id: { $ref: "#/components/schemas/ID" }
         name: { type: string }
 
     CreateMovieRequest:
@@ -211,14 +216,14 @@ components:
       description: Not Found
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+          schema: { $ref: "#/components/schemas/Error" }
     Conflict:
       description: Conflict
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+          schema: { $ref: "#/components/schemas/Error" }
     BadRequest:
       description: Bad Request
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+          schema: { $ref: "#/components/schemas/Error" }

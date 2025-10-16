@@ -1,28 +1,37 @@
 package main
 
 import (
+	"context"
 	"log"
+	"os"
+	"time"
 
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"go.uber.org/fx"
 
-	"cinema/internal/service"
-	"cinema/internal/store"
-	httpapi "cinema/internal/transport/http"
+	"cinema/internal/app"
 )
 
+/**
+TODO 
+CERTIFICATION 
+K6 TEST 
+MAKEFILE 
+**/
+
 func main() {
-	mem := store.NewMemoryStore()
-	movieSvc := service.NewMovieService(mem)
-	charSvc := service.NewCharacterService(mem, mem)
+	app := fx.New(
+		di.Module,
+	)
 
-	e := echo.New()
-	e.Use(middleware.Recover())
-	e.Use(middleware.Logger())
+	if err := app.Start(context.Background()); err != nil {
+		log.Fatalf("start failed: %v", err)
+	}
+	<-app.Done()
 
-	httpapi.RegisterEcho(e, movieSvc, charSvc)
-
-	addr := ":8080"
-	log.Printf("listening on %s", addr)
-	e.Logger.Fatal(e.Start(addr))
+	stopCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := app.Stop(stopCtx); err != nil {
+		log.Printf("stop failed: %v", err)
+	}
+	_ = os.Stdout 
 }
