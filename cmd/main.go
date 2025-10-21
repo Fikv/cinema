@@ -11,12 +11,6 @@ import (
 	"cinema/internal/app"
 )
 
-/**
-TODO 
-CERTIFICATION 
-K6 TEST 
-MAKEFILE 
-**/
 
 func main() {
 	app := fx.New(
