@@ -11,6 +11,8 @@ import (
 	"cinema/internal/model"
 	"cinema/internal/service"
 	"cinema/internal/store"
+	"net/http"
+    "cinema/internal/pki"
 
 	"github.com/go-resty/resty/v2"
 )
@@ -20,6 +22,7 @@ type Handler struct {
 	Movies *service.MovieService
 	Chars  *service.CharacterService
 	HTTP   *resty.Client
+	PKI    *pki.Manager 
 }
 
 
@@ -280,6 +283,45 @@ func (h *Handler) checkSWAPICharacterAsync(ctx context.Context, name string) <-c
 	}()
 	return out
 }
+
+func (h *Handler) GetMovieCert(ctx context.Context, req api.GetMovieCertRequestObject) (api.GetMovieCertResponseObject, error) {
+	m, err := h.Movies.Get(model.ID(req.Id))
+	if err != nil {
+		return api.GetMovieCert404JSONResponse{
+			NotFoundJSONResponse: api.NotFoundJSONResponse(api.Error{Error: "not found"}),
+		}, nil
+	}
+	pemBytes, err := h.PKI.EnsureMovieCert(int64(m.ID), m.Title)
+	if err != nil {
+		return api.GetMovieCert404JSONResponse{
+			NotFoundJSONResponse: api.NotFoundJSONResponse(api.Error{Error: "cannot issue cert"}),
+		}, nil
+	}
+	return api.GetMovieCert200ApplicationXPemFileResponse(string(pemBytes)), nil
+}
+
+func (h *Handler) GetCharacterCert(ctx context.Context, req api.GetCharacterCertRequestObject) (api.GetCharacterCertResponseObject, error) {
+	ch, err := h.Chars.Get(model.ID(req.Id))
+	if err != nil {
+		return api.GetCharacterCert404JSONResponse{
+			NotFoundJSONResponse: api.NotFoundJSONResponse(api.Error{Error: "not found"}),
+		}, nil
+	}
+	mv, err := h.Movies.Get(ch.MovieID)
+	if err != nil {
+		return api.GetCharacterCert404JSONResponse{
+			NotFoundJSONResponse: api.NotFoundJSONResponse(api.Error{Error: "movie not found"}),
+		}, nil
+	}
+	pemBytes, err := h.PKI.EnsureCharacterCert(int64(ch.ID), int64(mv.ID), ch.Name)
+	if err != nil {
+		return api.GetCharacterCert404JSONResponse{
+			NotFoundJSONResponse: api.NotFoundJSONResponse(api.Error{Error: "cannot issue cert"}),
+		}, nil
+	}
+	return api.GetCharacterCert200ApplicationXPemFileResponse(string(pemBytes)), nil
+}
+
 
 
 func toAPIMovie(m model.Movie) api.Movie {

@@ -114,6 +114,23 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        
+  /movies/{id}/cert:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer, format: int64, minimum: 1 }
+    get:
+      summary: Get movie certificate (PEM)
+      operationId: getMovieCert
+      responses:
+        "200":
+          description: PEM
+          content:
+            application/x-pem-file:
+              schema: { type: string }
+        "404": { $ref: '#/components/responses/NotFound' }      
 
   /characters/{id}:
     parameters:
@@ -154,6 +171,23 @@ paths:
       responses:
         "204": { description: No Content }
         "404": { $ref: "#/components/responses/NotFound" }
+        
+  /characters/{id}/cert:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer, format: int64, minimum: 1 }
+    get:
+      summary: Get character certificate (PEM)
+      operationId: getCharacterCert
+      responses:
+        "200":
+          description: PEM
+          content:
+            application/x-pem-file:
+              schema: { type: string }
+        "404": { $ref: '#/components/responses/NotFound' }      
 
 components:
   schemas:

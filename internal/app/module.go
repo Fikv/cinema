@@ -17,6 +17,7 @@ import (
 	"cinema/internal/service"
 	"cinema/internal/store"
 	"cinema/internal/bootstrap"
+	"cinema/internal/pki"
 )
 
 
@@ -26,6 +27,8 @@ type Config struct {
 	Seed      bool
 	SeedTimeout time.Duration
 	SeedConc    int
+	CAKeyPath  string
+    CACertPath string
 }
 
 func NewConfig() *Config {
@@ -41,6 +44,8 @@ func NewConfig() *Config {
 		Seed:        seed,
 		SeedTimeout: 5 * time.Second,
 		SeedConc:    4,
+		CACertPath: os.Getenv("CA_CERT_PATH"),
+        CAKeyPath:  os.Getenv("CA_KEY_PATH"),
 	}
 }
 
@@ -77,14 +82,19 @@ func NewResty(cfg *Config) *resty.Client {
 }
 
 
-func NewHandler(ms *service.MovieService, cs *service.CharacterService, rc *resty.Client) *httpapi.Handler {
-	return &httpapi.Handler{
-		Movies: ms,
-		Chars:  cs,
-		HTTP:   rc,
-	}
+func NewHandler(
+    ms *service.MovieService,
+    cs *service.CharacterService,
+    rc *resty.Client,
+    pk *pki.Manager,
+) *httpapi.Handler {
+    return &httpapi.Handler{
+        Movies: ms,
+        Chars:  cs,
+        HTTP:   rc,
+        PKI:    pk,
+    }
 }
-
 
 func RegisterRoutes(e *echo.Echo, h *httpapi.Handler) {
 	strict := api.NewStrictHandler(h, nil)
@@ -117,6 +127,14 @@ func RunServer(lc fx.Lifecycle, e *echo.Echo, cfg *Config) {
 	})
 }
 
+func NewPKI(cfg *Config) (*pki.Manager, error) {
+    certPEM, err := os.ReadFile(cfg.CACertPath)
+    if err != nil { return nil, fmt.Errorf("read CA cert: %w", err) }
+    keyPEM, err := os.ReadFile(cfg.CAKeyPath)
+    if err != nil { return nil, fmt.Errorf("read CA key: %w", err) }
+    return pki.NewManager(certPEM, keyPEM)
+}
+
 func RunSeed(lc fx.Lifecycle, cfg *Config, ms *service.MovieService, cs *service.CharacterService) {
 	if !cfg.Seed {
 		return
@@ -142,6 +160,7 @@ var Module = fx.Options(
 		NewCharacterService,
 		NewResty,
 		NewHandler,
+		 NewPKI,
 	),
 	fx.Invoke(
 		RegisterRoutes,
